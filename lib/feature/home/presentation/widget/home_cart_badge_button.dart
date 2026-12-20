@@ -37,8 +37,8 @@ class HomeCartBadgeButton extends StatelessWidget {
             onTap: onTap,
             borderRadius: BorderRadius.circular(12.r),
             child: SizedBox(
-              width: 40.w,
-              height: 40.w,
+              width: 40.r,
+              height: 40.r,
               child: Icon(
                 Icons.shopping_cart_outlined,
                 size: 20.sp,
@@ -49,10 +49,10 @@ class HomeCartBadgeButton extends StatelessWidget {
         ),
         if (itemCount > 0)
           Positioned(
-            top: -4.h,
-            right: -4.w,
+            top: -4.r,
+            right: -4.r,
             child: Container(
-              constraints: BoxConstraints(minWidth: 18.w, minHeight: 18.w),
+              constraints: BoxConstraints(minWidth: 18.r, minHeight: 18.r),
               padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
               decoration: BoxDecoration(
                 color: AppColors.cartBadge,

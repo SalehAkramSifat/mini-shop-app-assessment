@@ -5,10 +5,16 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_appbar.dart';
 import 'package:mini_shop_app/core/widgets/custom_empty_message.dart';
+import 'package:mini_shop_app/feature/home/model/category_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_cart_badge_button.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_category_list.dart';
+import 'package:mini_shop_app/feature/home/presentation/widget/home_category_shimmer.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_product_card.dart';
+import 'package:mini_shop_app/feature/home/presentation/widget/home_product_shimmer.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_search_field.dart';
+import 'package:mini_shop_app/feature/home/provider/category_controller.dart';
+import 'package:mini_shop_app/feature/home/provider/home_controller.dart';
+import 'package:mini_shop_app/feature/home/state/home_screen_state.dart';
 import 'package:mini_shop_app/feature/navbar/controller/navbar_controller.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -20,102 +26,55 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
 
-  String _searchQuery = '';
-  String _selectedCategory = 'All';
+  final Set<int> _favoriteProductIds = {};
 
-  // Temporary preview data until the DummyJSON API & cart state are wired up.
-  static const List<String> _categories = [
-    'All',
-    'Beauty',
-    'Fragrances',
-    'Furniture',
-    'Groceries',
-    'Electronics',
-  ];
-
-  static const List<_HomePreviewProduct> _previewProducts = [
-    _HomePreviewProduct(
-      title: 'Essence Mascara Lash Princess',
-      category: 'Beauty',
-      price: 9.99,
-      rating: 4.9,
-      discountPercentage: 10,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/beauty/Essence%20Mascara%20Lash%20Princess/thumbnail.png',
-    ),
-    _HomePreviewProduct(
-      title: 'Chanel Coco Noir Eau De',
-      category: 'Fragrances',
-      price: 129.99,
-      rating: 4.7,
-      discountPercentage: 18,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/fragrances/Chanel%20Coco%20Noir%20Eau%20De/thumbnail.png',
-    ),
-    _HomePreviewProduct(
-      title: 'Annibale Colombo Sofa',
-      category: 'Furniture',
-      price: 2499.99,
-      rating: 4.5,
-      discountPercentage: 12,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/furniture/Annibale%20Colombo%20Sofa/thumbnail.png',
-    ),
-    _HomePreviewProduct(
-      title: 'Fresh Organic Strawberries',
-      category: 'Groceries',
-      price: 3.99,
-      rating: 4.8,
-      discountPercentage: 0,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/groceries/Strawberry/thumbnail.png',
-    ),
-    _HomePreviewProduct(
-      title: 'Dior J\'adore Eau De Parfum',
-      category: 'Fragrances',
-      price: 89.99,
-      rating: 4.6,
-      discountPercentage: 15,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/fragrances/Dior%20J\'adore/thumbnail.png',
-    ),
-    _HomePreviewProduct(
-      title: 'Wooden Bathroom Sink Mirror',
-      category: 'Furniture',
-      price: 799.99,
-      rating: 4.4,
-      discountPercentage: 8,
-      thumbnailUrl:
-          'https://cdn.dummyjson.com/products/images/furniture/Wooden%20Bathroom%20Sink%20With%20Mirror/thumbnail.png',
-    ),
-  ];
-
-  List<_HomePreviewProduct> get _filteredProducts {
-    final query = _searchQuery.trim().toLowerCase();
-    return _previewProducts.where((product) {
-      final matchesCategory =
-          _selectedCategory == 'All' || product.category == _selectedCategory;
-      final matchesQuery =
-          query.isEmpty || product.title.toLowerCase().contains(query);
-      return matchesCategory && matchesQuery;
-    }).toList();
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
   }
 
   @override
   void dispose() {
+    _scrollController.removeListener(_onScroll);
+    _scrollController.dispose();
     _searchController.dispose();
     super.dispose();
   }
 
-  Future<void> _onRefresh() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 200) {
+      ref.read(homeControllerProvider.notifier).loadMoreProducts();
+    }
+  }
+
+  void _clearSearchAndResetCategory() {
+    _searchController.clear();
+    final currentSlug = ref.read(categoryControllerProvider).selectedSlug;
+    if (currentSlug != CategoryModel.all.slug) {
+      ref
+          .read(categoryControllerProvider.notifier)
+          .selectCategory(CategoryModel.all.slug);
+    } else {
+      ref.read(homeControllerProvider.notifier).clearSearch();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final isDark = context.isDarkMode;
-    final products = _filteredProducts;
+
+    ref.listen<HomeState>(homeControllerProvider, (previous, next) {
+      if (next.errorMessage != null &&
+          next.errorMessage != previous?.errorMessage &&
+          next.products.isNotEmpty) {
+        context.showErrorSnackBar(next.errorMessage!);
+      }
+    });
 
     return Scaffold(
       backgroundColor: isDark
@@ -135,7 +94,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ? AppColors.textPrimaryDark
             : AppColors.textPrimaryLight,
         trailingIcon: HomeCartBadgeButton(
-          itemCount: 2,
+          itemCount: _favoriteProductIds.length,
           isDark: isDark,
           onTap: () {
             ref.read(navbarIndexProvider.notifier).setTab(NavbarTab.cart);
@@ -146,90 +105,149 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         children: [
           Padding(
             padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-            child: HomeSearchField(
-              controller: _searchController,
-              query: _searchQuery,
-              isDark: isDark,
-              onChanged: (value) {
-                setState(() => _searchQuery = value);
-              },
-              onClear: () {
-                _searchController.clear();
-                setState(() => _searchQuery = '');
+            child: ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchController,
+              builder: (context, value, _) {
+                return HomeSearchField(
+                  controller: _searchController,
+                  query: value.text,
+                  isDark: isDark,
+                  onChanged: (text) {
+                    ref.read(homeControllerProvider.notifier).onSearchChanged(
+                      text,
+                    );
+                  },
+                  onClear: () {
+                    _searchController.clear();
+                    ref.read(homeControllerProvider.notifier).clearSearch();
+                  },
+                );
               },
             ),
           ),
-          HomeCategoryList(
-            categories: _categories,
-            selectedCategory: _selectedCategory,
-            isDark: isDark,
-            onSelected: (category) {
-              setState(() => _selectedCategory = category);
+          Consumer(
+            builder: (context, ref, _) {
+              final categoryState = ref.watch(categoryControllerProvider);
+              if (categoryState.isLoading) {
+                return HomeCategoryShimmer(isDark: isDark);
+              }
+
+              return HomeCategoryList(
+                categories: categoryState.categories,
+                selectedCategorySlug: categoryState.selectedSlug,
+                isDark: isDark,
+                onSelected: (category) {
+                  if (_searchController.text.isNotEmpty) {
+                    _searchController.clear();
+                  }
+                  if (category.slug == categoryState.selectedSlug &&
+                      ref.read(homeControllerProvider).isSearching) {
+                    ref.read(homeControllerProvider.notifier).clearSearch();
+                    return;
+                  }
+                  ref
+                      .read(categoryControllerProvider.notifier)
+                      .selectCategory(category.slug);
+                },
+              );
             },
           ),
           SizedBox(height: 14.h),
           Expanded(
-            child: RefreshIndicator(
-              color: isDark ? AppColors.primaryDark : AppColors.primaryLight,
-              onRefresh: _onRefresh,
-              child: products.isEmpty
-                  ? CustomEmptyState.search(
-                      searchQuery: _searchQuery,
-                      onClear: () {
-                        _searchController.clear();
-                        setState(() {
-                          _searchQuery = '';
-                          _selectedCategory = 'All';
-                        });
-                      },
-                    )
-                  : GridView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 20.h),
-                      itemCount: products.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 12.h,
-                        crossAxisSpacing: 12.w,
-                        childAspectRatio: 0.68,
-                      ),
-                      itemBuilder: (context, index) {
-                        final product = products[index];
-                        return HomeProductCard(
-                          title: product.title,
-                          thumbnailUrl: product.thumbnailUrl,
-                          price: product.price,
-                          rating: product.rating,
-                          discountPercentage: product.discountPercentage,
-                          isDark: isDark,
-                          onTap: () {
-                            // TODO: Navigate to Product Details screen.
-                          },
-                        );
-                      },
-                    ),
+            child: Consumer(
+              builder: (context, ref, _) {
+                final homeState = ref.watch(homeControllerProvider);
+
+                return RefreshIndicator(
+                  color: isDark
+                      ? AppColors.primaryDark
+                      : AppColors.primaryLight,
+                  onRefresh: () => ref
+                      .read(homeControllerProvider.notifier)
+                      .refreshProducts(),
+                  child: _buildBody(homeState: homeState, isDark: isDark),
+                );
+              },
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _HomePreviewProduct {
-  final String title;
-  final String category;
-  final double price;
-  final double rating;
-  final double discountPercentage;
-  final String thumbnailUrl;
+  Widget _buildBody({
+    required HomeState homeState,
+    required bool isDark,
+  }) {
+    if (homeState.isLoading) {
+      return HomeProductGridShimmer(isDark: isDark);
+    }
 
-  const _HomePreviewProduct({
-    required this.title,
-    required this.category,
-    required this.price,
-    required this.rating,
-    required this.discountPercentage,
-    required this.thumbnailUrl,
-  });
+    if (homeState.errorMessage != null && homeState.products.isEmpty) {
+      return CustomEmptyState.error(
+        errorMessage: homeState.errorMessage,
+        onRetry: () =>
+            ref.read(homeControllerProvider.notifier).refreshProducts(),
+      );
+    }
+
+    if (homeState.products.isEmpty) {
+      return CustomEmptyState.search(
+        searchQuery: homeState.searchQuery,
+        onClear: _clearSearchAndResetCategory,
+      );
+    }
+
+    return CustomScrollView(
+      controller: _scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(16.w, 2.h, 16.w, 20.h),
+          sliver: SliverGrid(
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final product = homeState.products[index];
+              final isFavorite = _favoriteProductIds.contains(product.id);
+
+              return HomeProductCard(
+                title: product.title,
+                thumbnailUrl: product.thumbnail,
+                price: product.price,
+                rating: product.rating,
+                discountPercentage: product.discountPercentage,
+                isFavorite: isFavorite,
+                isDark: isDark,
+                onFavoriteTap: () {
+                  setState(() {
+                    if (isFavorite) {
+                      _favoriteProductIds.remove(product.id);
+                    } else {
+                      _favoriteProductIds.add(product.id);
+                    }
+                  });
+                },
+                onTap: () {
+                  // TODO: Navigate to Product Details screen.
+                },
+              );
+            }, childCount: homeState.products.length),
+            gridDelegate: buildHomeProductGridDelegate(context),
+          ),
+        ),
+        if (homeState.isLoadingMore)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 20.h),
+              child: Center(
+                child: CircularProgressIndicator(
+                  color: isDark
+                      ? AppColors.primaryDark
+                      : AppColors.primaryLight,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }

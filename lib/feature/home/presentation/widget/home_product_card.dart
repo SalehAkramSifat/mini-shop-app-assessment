@@ -1,7 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
+import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
+
+/// Shared responsive grid delegate so [HomeScreen] and [HomeProductGridShimmer]
+/// stay pixel-aligned across phone, tablet, and text-scale changes.
+SliverGridDelegateWithFixedCrossAxisCount buildHomeProductGridDelegate(
+  BuildContext context,
+) {
+  final crossAxisCount = context.isDesktop ? 4 : (context.isTablet ? 3 : 2);
+  final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
+  final aspectRatio = (0.68 / textScale).clamp(0.54, 0.72);
+
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: crossAxisCount,
+    mainAxisSpacing: 12.h,
+    crossAxisSpacing: 12.w,
+    childAspectRatio: aspectRatio,
+  );
+}
 
 /// Product summary card used in the 2-column home product grid.
 class HomeProductCard extends StatelessWidget {
@@ -10,8 +28,10 @@ class HomeProductCard extends StatelessWidget {
   final double price;
   final double rating;
   final double discountPercentage;
+  final bool isFavorite;
   final bool isDark;
   final VoidCallback? onTap;
+  final VoidCallback? onFavoriteTap;
 
   const HomeProductCard({
     super.key,
@@ -20,8 +40,10 @@ class HomeProductCard extends StatelessWidget {
     required this.price,
     required this.rating,
     this.discountPercentage = 0,
+    this.isFavorite = false,
     required this.isDark,
     this.onTap,
+    this.onFavoriteTap,
   });
 
   @override
@@ -117,6 +139,34 @@ class HomeProductCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                    Positioned(
+                      top: 8.h,
+                      right: 8.w,
+                      child: Material(
+                        color: isDark
+                            ? AppColors.cardDark.withValues(alpha: 0.85)
+                            : AppColors.white.withValues(alpha: 0.9),
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: InkWell(
+                          onTap: onFavoriteTap,
+                          customBorder: const CircleBorder(),
+                          child: SizedBox(
+                            width: 30.r,
+                            height: 30.r,
+                            child: Icon(
+                              isFavorite
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 16.sp,
+                              color: isFavorite
+                                  ? AppColors.error
+                                  : ratingTextColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -147,6 +197,7 @@ class HomeProductCard extends StatelessWidget {
                             maxLines: 1,
                           ),
                         ),
+                        SizedBox(width: 6.w),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [

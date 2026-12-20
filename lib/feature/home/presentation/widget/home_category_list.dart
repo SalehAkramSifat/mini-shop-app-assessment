@@ -2,18 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
+import 'package:mini_shop_app/feature/home/model/category_model.dart';
 
 /// Horizontally scrollable category selector chips.
 class HomeCategoryList extends StatelessWidget {
-  final List<String> categories;
-  final String selectedCategory;
+  final List<CategoryModel> categories;
+  final String selectedCategorySlug;
   final bool isDark;
-  final ValueChanged<String> onSelected;
+  final ValueChanged<CategoryModel> onSelected;
 
   const HomeCategoryList({
     super.key,
     required this.categories,
-    required this.selectedCategory,
+    required this.selectedCategorySlug,
     required this.isDark,
     required this.onSelected,
   });
@@ -36,8 +37,11 @@ class HomeCategoryList extends StatelessWidget {
         ? AppColors.secondaryDark
         : AppColors.secondaryLight;
 
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.4);
+    final barHeight = (38.h < 38 ? 38.0 : 38.h) * textScale;
+
     return SizedBox(
-      height: 38.h,
+      height: barHeight,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -45,7 +49,7 @@ class HomeCategoryList extends StatelessWidget {
         separatorBuilder: (_, _) => SizedBox(width: 8.w),
         itemBuilder: (context, index) {
           final category = categories[index];
-          final isSelected = category == selectedCategory;
+          final isSelected = category.slug == selectedCategorySlug;
 
           return Material(
             color: isSelected ? activeBg : inactiveBg,
@@ -65,7 +69,7 @@ class HomeCategoryList extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: CustomText(
-                  text: category,
+                  text: category.name,
                   fontSize: 13.sp,
                   fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                   color: isSelected ? activeText : inactiveText,

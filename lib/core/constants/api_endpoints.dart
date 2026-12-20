@@ -1,13 +1,11 @@
 class ApiEndpoints {
   ApiEndpoints._();
 
-  // Auth endpoints
-  static const String register = '/auth/register';
-  static const String login = '/auth/login';
-  static const String forgotPassword = '/auth/forgot-password';
-  static const String otpVerify = '/auth/verify-otp';
-  static const String resetPassword = '/auth/reset-password';
+  static const String baseUrl = 'https://dummyjson.com';
 
-  // User endpoints
-  static const String getMe = '/users/me';
+  static const String products = '/products';
+  static const String searchProducts = '/products/search';
+  static const String productCategories = '/products/categories';
+  static String productsByCategory(String slug) => '/products/category/$slug';
+  static String productDetails(int id) => '/products/$id';
 }

@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mini_shop_app/core/constants/app_urls.dart';
+import 'package:mini_shop_app/core/constants/api_endpoints.dart';
 import 'package:mini_shop_app/core/network/interceptors/auth_interceptor.dart';
 import 'package:mini_shop_app/core/network/interceptors/logging_interceptor.dart';
 import 'package:mini_shop_app/core/storage/secure_storage_service.dart';
@@ -10,7 +10,7 @@ final dioProvider = Provider<Dio>((ref) {
 
   final dio = Dio(
     BaseOptions(
-      baseUrl: AppUrls.baseUrl,
+      baseUrl: ApiEndpoints.baseUrl,
       connectTimeout: const Duration(seconds: 30),
       receiveTimeout: const Duration(seconds: 30),
       sendTimeout: const Duration(seconds: 30),

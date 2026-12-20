@@ -113,9 +113,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   query: value.text,
                   isDark: isDark,
                   onChanged: (text) {
-                    ref.read(homeControllerProvider.notifier).onSearchChanged(
-                      text,
-                    );
+                    ref
+                        .read(homeControllerProvider.notifier)
+                        .onSearchChanged(text);
                   },
                   onClear: () {
                     _searchController.clear();
@@ -175,10 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildBody({
-    required HomeState homeState,
-    required bool isDark,
-  }) {
+  Widget _buildBody({required HomeState homeState, required bool isDark}) {
     if (homeState.isLoading) {
       return HomeProductGridShimmer(isDark: isDark);
     }
@@ -226,9 +223,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                   });
                 },
-                onTap: () {
-                  // TODO: Navigate to Product Details screen.
-                },
+                onTap: () {},
               );
             }, childCount: homeState.products.length),
             gridDelegate: buildHomeProductGridDelegate(context),

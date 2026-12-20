@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mini_shop_app/feature/home/presentation/home_screen.dart';
+import 'package:mini_shop_app/feature/home/presentation/screen/home_screen.dart';
 import 'package:mini_shop_app/feature/navbar/presentation/screen/navbar_screen.dart';
 import 'package:mini_shop_app/feature/presentation/screen/welcome_screen.dart';
 

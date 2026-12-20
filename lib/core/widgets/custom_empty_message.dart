@@ -109,7 +109,7 @@ class CustomEmptyState extends StatelessWidget {
 
     final effectiveIcon = icon ?? config.icon;
     final effectiveIconColor =
-        iconColor ?? (isDark ? AppColors.chipTextDark : AppColors.primary);
+        iconColor ?? (isDark ? AppColors.primaryDark : AppColors.primary);
 
     final String effectiveTitle =
         customTitle ??

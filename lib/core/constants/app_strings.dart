@@ -1,5 +1,6 @@
 class AppStrings {
   AppStrings._();
 
-  static const String appName = "Riverpod Structure";
+  static const String appName = 'Mini Shop';
+  static const String appVersion = '1.0.0';
 }

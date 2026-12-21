@@ -60,4 +60,8 @@ class AppColors {
   static const Color shimmerHighlightLight = Color(0xFFF3F4F6);
   static const Color shimmerBaseDark = Color(0xFF1F2937);
   static const Color shimmerHighlightDark = Color(0xFF374151);
+
+  // ==================== SPLASH BRAND COLORS ====================
+  static const Color splashAccent = Color(0xFFF15B3B);
+  static const Color splashNavy = Color(0xFF14212E);
 }

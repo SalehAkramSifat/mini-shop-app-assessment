@@ -32,7 +32,7 @@ class MyApp extends ConsumerWidget {
           builder: (context, routerChild) {
             return Stack(
               children: [
-                if (routerChild != null) routerChild,
+                ?routerChild,
                 if (!networkState.isConnected)
                   Positioned.fill(
                     child: NoInternetScreen(

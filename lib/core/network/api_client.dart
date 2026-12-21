@@ -119,7 +119,7 @@ class ApiClient {
     final fileName = file.path.split('/').last.split('\\').last;
     final formData = FormData.fromMap({
       fileKey: await MultipartFile.fromFile(file.path, filename: fileName),
-      if (extraData != null) ...extraData,
+      ...?extraData,
     });
 
     return _execute(

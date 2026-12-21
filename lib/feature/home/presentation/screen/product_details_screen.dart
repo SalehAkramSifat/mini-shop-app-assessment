@@ -80,6 +80,7 @@ class ProductDetailsScreen extends ConsumerWidget {
           ? null
           : _buildBottomBar(
               context: context,
+              ref: ref,
               product: product,
               isDark: isDark,
             ),
@@ -340,10 +341,12 @@ class ProductDetailsScreen extends ConsumerWidget {
 
   Widget _buildBottomBar({
     required BuildContext context,
+    required WidgetRef ref,
     required ProductModel product,
     required bool isDark,
   }) {
     final inStock = product.stock > 0;
+    final primaryColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
 
     return Container(
       padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 14.h),
@@ -361,20 +364,64 @@ class ProductDetailsScreen extends ConsumerWidget {
       ),
       child: SafeArea(
         top: false,
-        child: CustomButton(
-          text: inStock ? 'Purchase' : 'Out of Stock',
-          isEnabled: inStock,
-          color: AppColors.primaryLight,
-          radius: 14,
-          prefixIcon: Icon(
-            Icons.shopping_bag_outlined,
-            size: 18.sp,
-            color: AppColors.white,
-          ),
-          onTap: () {
-            context.pushNamed('orderSuccess', extra: product.title);
-          },
-        ),
+        child: inStock
+            ? Row(
+                children: [
+                  Expanded(
+                    child: CustomButton(
+                      text: 'Add to Cart',
+                      buttonType: ButtonType.outlined,
+                      borderColor: primaryColor,
+                      textColor: primaryColor,
+                      radius: 14,
+                      fontSize: 14.sp,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 14.h,
+                        horizontal: 8.w,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.add_shopping_cart_rounded,
+                        size: 18.sp,
+                        color: primaryColor,
+                      ),
+                      onTap: () {
+                        ref
+                            .read(cartControllerProvider.notifier)
+                            .addToCart(product);
+                        context.showSuccessSnackBar(
+                          '${product.title} added to cart',
+                        );
+                      },
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: CustomButton(
+                      text: 'Purchase',
+                      color: AppColors.primaryLight,
+                      radius: 14,
+                      fontSize: 14.sp,
+                      padding: EdgeInsets.symmetric(
+                        vertical: 14.h,
+                        horizontal: 8.w,
+                      ),
+                      prefixIcon: Icon(
+                        Icons.shopping_bag_outlined,
+                        size: 18.sp,
+                        color: AppColors.white,
+                      ),
+                      onTap: () {
+                        context.pushNamed('orderSuccess', extra: product.title);
+                      },
+                    ),
+                  ),
+                ],
+              )
+            : CustomButton(
+                text: 'Out of Stock',
+                isEnabled: false,
+                radius: 14,
+              ),
       ),
     );
   }

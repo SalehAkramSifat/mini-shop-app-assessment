@@ -71,9 +71,7 @@ class CartScreen extends ConsumerWidget {
     required Color primaryColor,
   }) {
     if (cartState.isLoading && cartState.isEmpty) {
-      return Center(
-        child: CircularProgressIndicator(color: primaryColor),
-      );
+      return Center(child: CircularProgressIndicator(color: primaryColor));
     }
 
     if (cartState.isEmpty) {
@@ -157,9 +155,8 @@ class CartScreen extends ConsumerWidget {
       padding: EdgeInsets.fromLTRB(16.w, 6.h, 16.w, 6.h),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: InkWell(
+        child: GestureDetector(
           onTap: onToggleAll,
-          borderRadius: BorderRadius.circular(8.r),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 2.w),
             child: Row(

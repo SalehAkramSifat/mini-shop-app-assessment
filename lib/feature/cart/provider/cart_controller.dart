@@ -4,7 +4,6 @@ import 'package:mini_shop_app/feature/cart/model/cart_item_model.dart';
 import 'package:mini_shop_app/feature/cart/state/cart_state.dart';
 import 'package:mini_shop_app/feature/home/model/product_model.dart';
 
-/// Manages cart items, selection, quantity updates, and local persistence.
 class CartController extends Notifier<CartState> {
   bool _isDisposed = false;
 
@@ -21,7 +20,6 @@ class CartController extends Notifier<CartState> {
   Future<void> _restoreCart() async {
     final saved = await _storage.loadCartItems();
     if (_isDisposed) return;
-    // Preserve any items added while initial storage read was in flight.
     if (state.items.isNotEmpty) {
       state = state.copyWith(isLoading: false);
       return;
@@ -36,7 +34,9 @@ class CartController extends Notifier<CartState> {
 
     if (existingIndex != -1) {
       final existing = state.items[existingIndex];
-      final maxStock = existing.product.stock > 0 ? existing.product.stock : 999;
+      final maxStock = existing.product.stock > 0
+          ? existing.product.stock
+          : 999;
       final nextQty = (existing.quantity + 1).clamp(1, maxStock);
 
       final updated = [...state.items];

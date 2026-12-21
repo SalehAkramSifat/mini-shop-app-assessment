@@ -10,7 +10,9 @@ SliverGridDelegateWithFixedCrossAxisCount buildHomeProductGridDelegate(
   BuildContext context,
 ) {
   final crossAxisCount = context.isDesktop ? 4 : (context.isTablet ? 3 : 2);
-  final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35);
+  final textScale = MediaQuery.textScalerOf(
+    context,
+  ).scale(1.0).clamp(1.0, 1.35);
   final aspectRatio = (0.68 / textScale).clamp(0.54, 0.72);
 
   return SliverGridDelegateWithFixedCrossAxisCount(
@@ -67,9 +69,8 @@ class HomeProductCard extends StatelessWidget {
     return Material(
       color: cardBg,
       borderRadius: BorderRadius.circular(16.r),
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16.r),
@@ -130,9 +131,8 @@ class HomeProductCard extends StatelessWidget {
                             : AppColors.white.withValues(alpha: 0.9),
                         shape: const CircleBorder(),
                         elevation: 1,
-                        child: InkWell(
+                        child: GestureDetector(
                           onTap: onFavoriteTap,
-                          customBorder: const CircleBorder(),
                           child: SizedBox(
                             width: 30.r,
                             height: 30.r,
@@ -216,11 +216,7 @@ class HomeProductCard extends StatelessWidget {
       loadingBuilder: (context, child, progress) {
         if (progress == null) return child;
         return Center(
-          child: Icon(
-            Icons.image_outlined,
-            size: 28.sp,
-            color: fallbackColor,
-          ),
+          child: Icon(Icons.image_outlined, size: 28.sp, color: fallbackColor),
         );
       },
       errorBuilder: (_, _, _) => Center(

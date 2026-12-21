@@ -10,7 +10,6 @@ final homeRepositoryProvider = Provider<HomeRepository>((ref) {
   return HomeRepository(ref.watch(apiClientProvider));
 });
 
-/// Handles product, search, and category API requests for the Home feature.
 class HomeRepository {
   final ApiClient _apiClient;
 
@@ -77,7 +76,9 @@ class HomeRepository {
     throw ServerException(message: 'Unexpected product details format.');
   }
 
-  Future<List<CategoryModel>> fetchCategories({CancelToken? cancelToken}) async {
+  Future<List<CategoryModel>> fetchCategories({
+    CancelToken? cancelToken,
+  }) async {
     final response = await _apiClient.get(
       ApiEndpoints.productCategories,
       cancelToken: cancelToken,
@@ -88,7 +89,9 @@ class HomeRepository {
       return data
           .whereType<Map<String, dynamic>>()
           .map(CategoryModel.fromJson)
-          .where((category) => category.slug.isNotEmpty && category.name.isNotEmpty)
+          .where(
+            (category) => category.slug.isNotEmpty && category.name.isNotEmpty,
+          )
           .toList();
     }
 

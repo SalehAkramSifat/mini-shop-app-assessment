@@ -1,23 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
+import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
+import 'package:mini_shop_app/feature/cart/provider/cart_controller.dart';
+import 'package:mini_shop_app/feature/navbar/controller/navbar_controller.dart';
 
-/// Cart icon button with an item-count badge for the home app bar.
-class HomeCartBadgeButton extends StatelessWidget {
-  final int itemCount;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const HomeCartBadgeButton({
-    super.key,
-    required this.itemCount,
-    required this.isDark,
-    required this.onTap,
-  });
+/// Cart icon button with a live item-count badge for the home app bar.
+class HomeCartBadgeButton extends ConsumerWidget {
+  const HomeCartBadgeButton({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = context.isDarkMode;
+    final itemCount = ref.watch(
+      cartControllerProvider.select((s) => s.totalItemCount),
+    );
     final surfaceColor = isDark ? AppColors.cardDark : AppColors.white;
     final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     final iconColor = isDark
@@ -33,9 +32,10 @@ class HomeCartBadgeButton extends StatelessWidget {
             borderRadius: BorderRadius.circular(12.r),
             side: BorderSide(color: borderColor, width: 1),
           ),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(12.r),
+          child: GestureDetector(
+            onTap: () {
+              ref.read(navbarIndexProvider.notifier).setTab(NavbarTab.cart);
+            },
             child: SizedBox(
               width: 40.r,
               height: 40.r,

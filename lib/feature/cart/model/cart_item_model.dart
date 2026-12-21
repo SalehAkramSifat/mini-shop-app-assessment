@@ -1,6 +1,5 @@
 import 'package:mini_shop_app/feature/home/model/product_model.dart';
 
-/// Represents a single line item inside the local shopping cart.
 class CartItemModel {
   final ProductModel product;
   final int quantity;

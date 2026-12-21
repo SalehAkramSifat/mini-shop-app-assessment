@@ -4,7 +4,6 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 import 'package:mini_shop_app/feature/cart/model/cart_item_model.dart';
 
-/// Single selectable cart item row with quantity stepper and line total.
 class CartItemCard extends StatelessWidget {
   final CartItemModel item;
   final bool isDark;
@@ -50,9 +49,8 @@ class CartItemCard extends StatelessWidget {
     return Material(
       color: cardBg,
       borderRadius: BorderRadius.circular(16.r),
-      child: InkWell(
+      child: GestureDetector(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16.r),
         child: Container(
           padding: EdgeInsets.all(12.w),
           decoration: BoxDecoration(
@@ -126,9 +124,8 @@ class CartItemCard extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 6.w),
-                        InkWell(
+                        GestureDetector(
                           onTap: onRemove,
-                          borderRadius: BorderRadius.circular(8.r),
                           child: Padding(
                             padding: EdgeInsets.all(4.r),
                             child: Icon(
@@ -281,9 +278,8 @@ class _StepperButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return GestureDetector(
       onTap: enabled ? onTap : null,
-      borderRadius: BorderRadius.circular(8.r),
       child: SizedBox(
         width: 28.r,
         height: 28.r,

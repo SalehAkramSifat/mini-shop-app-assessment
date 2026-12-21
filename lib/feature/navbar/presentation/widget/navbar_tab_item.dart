@@ -45,9 +45,8 @@ class NavbarTabItem extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 4.w),
       child: Material(
         color: AppColors.transparent,
-        child: InkWell(
+        child: GestureDetector(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16.r),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,

@@ -37,7 +37,9 @@ class HomeCategoryList extends StatelessWidget {
         ? AppColors.secondaryDark
         : AppColors.secondaryLight;
 
-    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.4);
+    final textScale = MediaQuery.textScalerOf(
+      context,
+    ).scale(1.0).clamp(1.0, 1.4);
     final barHeight = (38.h < 38 ? 38.0 : 38.h) * textScale;
 
     return SizedBox(
@@ -54,9 +56,8 @@ class HomeCategoryList extends StatelessWidget {
           return Material(
             color: isSelected ? activeBg : inactiveBg,
             borderRadius: BorderRadius.circular(20.r),
-            child: InkWell(
+            child: GestureDetector(
               onTap: () => onSelected(category),
-              borderRadius: BorderRadius.circular(20.r),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),

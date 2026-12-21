@@ -1,4 +1,3 @@
-/// Category metadata returned by DummyJSON `/products/categories`.
 class CategoryModel {
   final String slug;
   final String name;

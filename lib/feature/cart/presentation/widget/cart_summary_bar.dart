@@ -4,7 +4,6 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_button.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Compact bottom bar showing selected total and the checkout action.
 class CartSummaryBar extends StatelessWidget {
   final int selectedItemCount;
   final double selectedSubtotal;

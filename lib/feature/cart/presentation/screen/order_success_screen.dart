@@ -8,7 +8,6 @@ import 'package:mini_shop_app/core/widgets/custom_button.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 import 'package:mini_shop_app/feature/navbar/controller/navbar_controller.dart';
 
-/// Simple dummy confirmation screen shown after placing an order or purchasing.
 class OrderSuccessScreen extends ConsumerWidget {
   final String? productTitle;
 

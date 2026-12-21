@@ -144,9 +144,8 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                     : AppColors.white.withValues(alpha: 0.95),
                 shape: const CircleBorder(),
                 elevation: 2,
-                child: InkWell(
+                child: GestureDetector(
                   onTap: widget.onCartTap,
-                  customBorder: const CircleBorder(),
                   child: SizedBox(
                     width: 38.r,
                     height: 38.r,

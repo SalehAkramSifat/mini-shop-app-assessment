@@ -8,7 +8,6 @@ final cartStorageServiceProvider = Provider<CartStorageService>((ref) {
   return CartStorageService(ref.watch(localStorageProvider));
 });
 
-/// Handles local persistence for shopping cart items.
 class CartStorageService {
   static const String _cartItemsKey = 'cart_items_v1';
 
@@ -44,11 +43,7 @@ class CartStorageService {
       final encoded = jsonEncode(items.map((item) => item.toJson()).toList());
       await _storage.write(_cartItemsKey, encoded);
     } catch (e, stack) {
-      AppLogger.error(
-        'Failed to save cart items',
-        error: e,
-        stackTrace: stack,
-      );
+      AppLogger.error('Failed to save cart items', error: e, stackTrace: stack);
     }
   }
 

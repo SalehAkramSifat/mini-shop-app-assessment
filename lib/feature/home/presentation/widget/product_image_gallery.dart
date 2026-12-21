@@ -8,6 +8,8 @@ class ProductImageGallery extends StatefulWidget {
   final int productId;
   final List<String> images;
   final double discountPercentage;
+  final bool isInCart;
+  final VoidCallback? onCartTap;
   final bool isDark;
 
   const ProductImageGallery({
@@ -15,6 +17,8 @@ class ProductImageGallery extends StatefulWidget {
     required this.productId,
     required this.images,
     required this.discountPercentage,
+    this.isInCart = false,
+    this.onCartTap,
     required this.isDark,
   });
 
@@ -127,6 +131,33 @@ class _ProductImageGalleryState extends State<ProductImageGallery> {
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w700,
                   color: AppColors.discountBadgeText,
+                ),
+              ),
+            ),
+          if (widget.onCartTap != null)
+            Positioned(
+              top: 12.h,
+              right: 12.w,
+              child: Material(
+                color: widget.isDark
+                    ? AppColors.cardDark.withValues(alpha: 0.9)
+                    : AppColors.white.withValues(alpha: 0.95),
+                shape: const CircleBorder(),
+                elevation: 2,
+                child: InkWell(
+                  onTap: widget.onCartTap,
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 38.r,
+                    height: 38.r,
+                    child: Icon(
+                      widget.isInCart
+                          ? Icons.shopping_cart_rounded
+                          : Icons.add_shopping_cart_rounded,
+                      size: 19.sp,
+                      color: widget.isInCart ? activeDotColor : fallbackColor,
+                    ),
+                  ),
                 ),
               ),
             ),

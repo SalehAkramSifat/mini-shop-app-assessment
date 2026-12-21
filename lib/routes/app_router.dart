@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mini_shop_app/feature/cart/presentation/screen/order_success_screen.dart';
 import 'package:mini_shop_app/feature/home/model/product_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/screen/home_screen.dart';
 import 'package:mini_shop_app/feature/home/presentation/screen/product_details_screen.dart';
@@ -14,6 +15,7 @@ class AppRoute {
   static const String homeScreen = '/homeScreen';
   static const String navbarScreen = '/navbarScreen';
   static const String productDetails = '/product/:id';
+  static const String orderSuccess = '/order-success';
 
   // Route List
   static final List<RouteBase> routes = [
@@ -44,6 +46,18 @@ class AppRoute {
           key: state.pageKey,
           productId: productId,
           initialProduct: initialProduct,
+        );
+      },
+    ),
+    GoRoute(
+      path: orderSuccess,
+      name: 'orderSuccess',
+      builder: (context, state) {
+        final extra = state.extra;
+        final productTitle = extra is String ? extra : null;
+        return OrderSuccessScreen(
+          key: state.pageKey,
+          productTitle: productTitle,
         );
       },
     ),

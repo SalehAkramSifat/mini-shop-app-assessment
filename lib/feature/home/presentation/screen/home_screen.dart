@@ -6,6 +6,7 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_appbar.dart';
 import 'package:mini_shop_app/core/widgets/custom_empty_message.dart';
+import 'package:mini_shop_app/feature/cart/provider/cart_controller.dart';
 import 'package:mini_shop_app/feature/home/model/category_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_cart_badge_button.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_category_list.dart';
@@ -28,8 +29,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
-
-  final Set<int> _favoriteProductIds = {};
 
   @override
   void initState() {
@@ -94,11 +93,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         titleColor: isDark
             ? AppColors.textPrimaryDark
             : AppColors.textPrimaryLight,
-        trailingIcon: HomeCartBadgeButton(
-          itemCount: _favoriteProductIds.length,
-          isDark: isDark,
-          onTap: () {
-            ref.read(navbarIndexProvider.notifier).setTab(NavbarTab.cart);
+        trailingIcon: Consumer(
+          builder: (context, ref, _) {
+            final itemCount = ref.watch(
+              cartControllerProvider.select((s) => s.totalItemCount),
+            );
+            return HomeCartBadgeButton(
+              itemCount: itemCount,
+              isDark: isDark,
+              onTap: () {
+                ref.read(navbarIndexProvider.notifier).setTab(NavbarTab.cart);
+              },
+            );
           },
         ),
       ),
@@ -158,6 +164,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             child: Consumer(
               builder: (context, ref, _) {
                 final homeState = ref.watch(homeControllerProvider);
+                final cartProductIds = ref.watch(
+                  cartControllerProvider.select(
+                    (s) => s.items.map((item) => item.product.id).toSet(),
+                  ),
+                );
 
                 return RefreshIndicator(
                   color: isDark
@@ -166,7 +177,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   onRefresh: () => ref
                       .read(homeControllerProvider.notifier)
                       .refreshProducts(),
-                  child: _buildBody(homeState: homeState, isDark: isDark),
+                  child: _buildBody(
+                    homeState: homeState,
+                    cartProductIds: cartProductIds,
+                    isDark: isDark,
+                  ),
                 );
               },
             ),
@@ -176,7 +191,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildBody({required HomeState homeState, required bool isDark}) {
+  Widget _buildBody({
+    required HomeState homeState,
+    required Set<int> cartProductIds,
+    required bool isDark,
+  }) {
     if (homeState.isLoading) {
       return HomeProductGridShimmer(isDark: isDark);
     }
@@ -205,7 +224,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           sliver: SliverGrid(
             delegate: SliverChildBuilderDelegate((context, index) {
               final product = homeState.products[index];
-              final isFavorite = _favoriteProductIds.contains(product.id);
+              final isInCart = cartProductIds.contains(product.id);
 
               return HomeProductCard(
                 productId: product.id,
@@ -214,16 +233,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 price: product.price,
                 rating: product.rating,
                 discountPercentage: product.discountPercentage,
-                isFavorite: isFavorite,
+                isFavorite: isInCart,
                 isDark: isDark,
                 onFavoriteTap: () {
-                  setState(() {
-                    if (isFavorite) {
-                      _favoriteProductIds.remove(product.id);
-                    } else {
-                      _favoriteProductIds.add(product.id);
-                    }
-                  });
+                  final cartController = ref.read(
+                    cartControllerProvider.notifier,
+                  );
+                  if (isInCart) {
+                    cartController.removeItem(product.id);
+                    context.showSuccessSnackBar(
+                      '${product.title} removed from cart',
+                    );
+                  } else {
+                    cartController.addToCart(product);
+                    context.showSuccessSnackBar(
+                      '${product.title} added to cart',
+                    );
+                  }
                 },
                 onTap: () {
                   context.pushNamed(

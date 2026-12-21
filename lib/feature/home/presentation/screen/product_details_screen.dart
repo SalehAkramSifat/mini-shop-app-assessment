@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_appbar.dart';
 import 'package:mini_shop_app/core/widgets/custom_button.dart';
 import 'package:mini_shop_app/core/widgets/custom_empty_message.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
+import 'package:mini_shop_app/feature/cart/provider/cart_controller.dart';
 import 'package:mini_shop_app/feature/home/model/product_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/product_image_gallery.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/product_info_highlights.dart';
@@ -76,7 +78,11 @@ class ProductDetailsScreen extends ConsumerWidget {
       ),
       bottomNavigationBar: product == null
           ? null
-          : _buildBottomBar(context: context, product: product, isDark: isDark),
+          : _buildBottomBar(
+              context: context,
+              product: product,
+              isDark: isDark,
+            ),
     );
   }
 
@@ -142,11 +148,37 @@ class ProductDetailsScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ProductImageGallery(
-              productId: product.id,
-              images: product.galleryImages,
-              discountPercentage: product.discountPercentage,
-              isDark: isDark,
+            Consumer(
+              builder: (context, ref, _) {
+                final isInCart = ref.watch(
+                  cartControllerProvider.select(
+                    (s) => s.containsProduct(product.id),
+                  ),
+                );
+                return ProductImageGallery(
+                  productId: product.id,
+                  images: product.galleryImages,
+                  discountPercentage: product.discountPercentage,
+                  isInCart: isInCart,
+                  isDark: isDark,
+                  onCartTap: () {
+                    final cartController = ref.read(
+                      cartControllerProvider.notifier,
+                    );
+                    if (isInCart) {
+                      cartController.removeItem(product.id);
+                      context.showSuccessSnackBar(
+                        '${product.title} removed from cart',
+                      );
+                    } else {
+                      cartController.addToCart(product);
+                      context.showSuccessSnackBar(
+                        '${product.title} added to cart',
+                      );
+                    }
+                  },
+                );
+              },
             ),
             if (state.isLoading)
               Padding(
@@ -330,7 +362,7 @@ class ProductDetailsScreen extends ConsumerWidget {
       child: SafeArea(
         top: false,
         child: CustomButton(
-          text: inStock ? 'Add to Cart' : 'Out of Stock',
+          text: inStock ? 'Purchase' : 'Out of Stock',
           isEnabled: inStock,
           color: AppColors.primaryLight,
           radius: 14,
@@ -340,7 +372,7 @@ class ProductDetailsScreen extends ConsumerWidget {
             color: AppColors.white,
           ),
           onTap: () {
-            context.showSuccessSnackBar('${product.title} added to cart');
+            context.pushNamed('orderSuccess', extra: product.title);
           },
         ),
       ),

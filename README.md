@@ -29,13 +29,13 @@
 
 ### Loading, Search & Connectivity States
 
-| Shimmer (Light) | Shimmer (Dark) | Search Results | Empty Search |
+| Shimmer (Light) | Shimmer (Dark) | Search Results (Light) | Search Results (Dark) |
 | :---: | :---: | :---: | :---: |
-| <img src="assets/screenshots/home_loading_lightmode.jpg" width="180" /> | <img src="assets/screenshots/home_loading_darkmode.jpg" width="180" /> | <img src="assets/screenshots/search_product_darkmode.jpg" width="180" /> | <img src="assets/screenshots/no_result_darkmode.jpg" width="180" /> |
+| <img src="assets/screenshots/home_loading_lightmode.jpg" width="180" /> | <img src="assets/screenshots/home_loading_darkmode.jpg" width="180" /> | <img src="assets/screenshots/search_product_lightmode.jpg" width="180" /> | <img src="assets/screenshots/search_product_darkmode.jpg" width="180" /> |
 
-| No Internet (Light) | No Internet (Dark) |
-| :---: | :---: |
-| <img src="assets/screenshots/no_internet_lightmode.jpg" width="180" /> | <img src="assets/screenshots/no_internet_darkmode.jpg" width="180" /> |
+| Empty Search (Light) | Empty Search (Dark) | No Internet (Light) | No Internet (Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/no_result_lightmode.jpg" width="180" /> | <img src="assets/screenshots/no_result_darkmode.jpg" width="180" /> | <img src="assets/screenshots/no_internet_lightmode.jpg" width="180" /> | <img src="assets/screenshots/no_internet_darkmode.jpg" width="180" /> |
 
 ---
 

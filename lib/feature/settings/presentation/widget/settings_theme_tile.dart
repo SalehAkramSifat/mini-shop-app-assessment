@@ -32,7 +32,6 @@ class SettingsThemeTile extends StatelessWidget {
     final iconBg = isDark
         ? AppColors.primarySoftDark
         : AppColors.primarySoftLight;
-    final borderColor = isDark ? AppColors.borderDark : AppColors.borderLight;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,36 +79,6 @@ class SettingsThemeTile extends StatelessWidget {
             ),
           ],
         ),
-        SizedBox(height: 12.h),
-        Divider(height: 1, color: borderColor),
-        SizedBox(height: 12.h),
-        Row(
-          children: [
-            _ThemeModeChip(
-              label: 'System',
-              icon: Icons.brightness_auto_outlined,
-              isSelected: themeMode == ThemeMode.system,
-              isDark: isDark,
-              onTap: () => onSelectMode(ThemeMode.system),
-            ),
-            SizedBox(width: 8.w),
-            _ThemeModeChip(
-              label: 'Light',
-              icon: Icons.light_mode_outlined,
-              isSelected: themeMode == ThemeMode.light,
-              isDark: isDark,
-              onTap: () => onSelectMode(ThemeMode.light),
-            ),
-            SizedBox(width: 8.w),
-            _ThemeModeChip(
-              label: 'Dark',
-              icon: Icons.dark_mode_outlined,
-              isSelected: themeMode == ThemeMode.dark,
-              isDark: isDark,
-              onTap: () => onSelectMode(ThemeMode.dark),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -120,74 +89,5 @@ class SettingsThemeTile extends StatelessWidget {
       ThemeMode.light => 'Light theme active',
       ThemeMode.dark => 'Dark theme active',
     };
-  }
-}
-
-class _ThemeModeChip extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final bool isSelected;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  const _ThemeModeChip({
-    required this.label,
-    required this.icon,
-    required this.isSelected,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final activeBg = isDark
-        ? AppColors.primarySoftDark
-        : AppColors.primarySoftLight;
-    final activeColor = isDark ? AppColors.primaryDark : AppColors.primaryLight;
-    final inactiveBg = isDark ? AppColors.surfaceDark : AppColors.surfaceLight;
-    final inactiveColor = isDark
-        ? AppColors.secondaryDark
-        : AppColors.secondaryLight;
-    final borderColor = isSelected
-        ? activeColor
-        : (isDark ? AppColors.borderDark : AppColors.borderLight);
-
-    return Expanded(
-      child: Material(
-        color: isSelected ? activeBg : inactiveBg,
-        borderRadius: BorderRadius.circular(10.r),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(10.r),
-          child: Container(
-            padding: EdgeInsets.symmetric(vertical: 9.h, horizontal: 6.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10.r),
-              border: Border.all(color: borderColor, width: 1),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 15.sp,
-                  color: isSelected ? activeColor : inactiveColor,
-                ),
-                SizedBox(width: 4.w),
-                Flexible(
-                  child: CustomText(
-                    text: label,
-                    fontSize: 12.sp,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected ? activeColor : inactiveColor,
-                    maxLines: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

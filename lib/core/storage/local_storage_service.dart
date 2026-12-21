@@ -13,10 +13,32 @@ class LocalStorageService {
   static const String _onboardingKey = 'onboarding_completed';
   static const String _localeKey = 'app_locale';
 
+  static const FlutterSecureStorage _defaultStorage = FlutterSecureStorage(
+    aOptions: AndroidOptions(resetOnError: true),
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
+  );
+
+  static String? _cachedThemeMode;
+
   final FlutterSecureStorage _storage;
 
   LocalStorageService({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? _defaultStorage;
+
+  static String? get cachedThemeMode => _cachedThemeMode;
+
+  /// Preloads theme preference before `runApp` so Dark Mode applies on frame 1.
+  static Future<void> init() async {
+    try {
+      _cachedThemeMode = await _defaultStorage.read(key: _themeKey);
+    } catch (e, stack) {
+      AppLogger.error(
+        'LocalStorage init error',
+        error: e,
+        stackTrace: stack,
+      );
+    }
+  }
 
   // Generic key-value methods
   Future<void> write(String key, String value) async {
@@ -57,9 +79,18 @@ class LocalStorageService {
   }
 
   // Theme preference
-  Future<String?> getThemeMode() async => read(_themeKey);
+  Future<String?> getThemeMode() async {
+    final value = await read(_themeKey);
+    if (value != null) {
+      _cachedThemeMode = value;
+    }
+    return value;
+  }
 
-  Future<void> saveThemeMode(String mode) async => write(_themeKey, mode);
+  Future<void> saveThemeMode(String mode) async {
+    _cachedThemeMode = mode;
+    await write(_themeKey, mode);
+  }
 
   // Onboarding flag
   Future<bool> isOnboardingCompleted() async {

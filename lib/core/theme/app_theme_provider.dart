@@ -7,36 +7,54 @@ final appThemeProvider = NotifierProvider<AppThemeNotifier, ThemeMode>(
 );
 
 class AppThemeNotifier extends Notifier<ThemeMode> {
+  bool _isDisposed = false;
+  bool _userChangedTheme = false;
+
   LocalStorageService get _storage => ref.read(localStorageProvider);
 
   @override
   ThemeMode build() {
-    _loadSavedTheme();
+    _isDisposed = false;
+    _userChangedTheme = false;
+    ref.onDispose(() => _isDisposed = true);
+
+    final cached = LocalStorageService.cachedThemeMode;
+    if (cached != null) {
+      return _parseThemeMode(cached);
+    }
+
+    Future.microtask(_loadSavedTheme);
     return ThemeMode.system;
+  }
+
+  ThemeMode _parseThemeMode(String mode) {
+    return switch (mode) {
+      'light' => ThemeMode.light,
+      'dark' => ThemeMode.dark,
+      _ => ThemeMode.system,
+    };
   }
 
   Future<void> _loadSavedTheme() async {
     final String? savedTheme = await _storage.getThemeMode();
-    if (savedTheme != null) {
-      state = switch (savedTheme) {
-        'light' => ThemeMode.light,
-        'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
-      };
-    }
+    if (_isDisposed || _userChangedTheme || savedTheme == null) return;
+    state = _parseThemeMode(savedTheme);
   }
 
   void setLightTheme() {
+    _userChangedTheme = true;
     state = ThemeMode.light;
     _storage.saveThemeMode('light');
   }
 
   void setDarkTheme() {
+    _userChangedTheme = true;
     state = ThemeMode.dark;
     _storage.saveThemeMode('dark');
   }
 
   void setSystemTheme() {
+    _userChangedTheme = true;
     state = ThemeMode.system;
     _storage.saveThemeMode('system');
   }

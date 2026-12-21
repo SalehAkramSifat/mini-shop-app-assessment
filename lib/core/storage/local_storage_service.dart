@@ -1,36 +1,32 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:mini_shop_app/core/logging/logger.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final localStorageProvider = Provider<LocalStorageService>((ref) {
   return LocalStorageService();
 });
 
-/// Service responsible for managing general app configurations,
-/// user preferences (e.g. Theme, Onboarding, Language), and local cache.
+/// Service responsible for managing non-sensitive app preferences
+/// (theme, cart items, onboarding, locale) using [SharedPreferences].
 class LocalStorageService {
   static const String _themeKey = 'app_theme';
   static const String _onboardingKey = 'onboarding_completed';
   static const String _localeKey = 'app_locale';
 
-  static const FlutterSecureStorage _defaultStorage = FlutterSecureStorage(
-    aOptions: AndroidOptions(resetOnError: true),
-    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock),
-  );
-
+  static SharedPreferences? _prefs;
   static String? _cachedThemeMode;
 
-  final FlutterSecureStorage _storage;
+  final SharedPreferences? _injectedPrefs;
 
-  LocalStorageService({FlutterSecureStorage? storage})
-    : _storage = storage ?? _defaultStorage;
+  LocalStorageService({SharedPreferences? prefs}) : _injectedPrefs = prefs;
 
   static String? get cachedThemeMode => _cachedThemeMode;
 
-  /// Preloads theme preference before `runApp` so Dark Mode applies on frame 1.
+  /// Preloads [SharedPreferences] and theme preference before `runApp`.
   static Future<void> init() async {
     try {
-      _cachedThemeMode = await _defaultStorage.read(key: _themeKey);
+      _prefs = await SharedPreferences.getInstance();
+      _cachedThemeMode = _prefs?.getString(_themeKey);
     } catch (e, stack) {
       AppLogger.error(
         'LocalStorage init error',
@@ -40,10 +36,16 @@ class LocalStorageService {
     }
   }
 
+  Future<SharedPreferences> _getPrefs() async {
+    if (_injectedPrefs != null) return _injectedPrefs;
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
+
   // Generic key-value methods
   Future<void> write(String key, String value) async {
     try {
-      await _storage.write(key: key, value: value);
+      final prefs = await _getPrefs();
+      await prefs.setString(key, value);
     } catch (e, stack) {
       AppLogger.error(
         'LocalStorage write error ($key)',
@@ -55,7 +57,8 @@ class LocalStorageService {
 
   Future<String?> read(String key) async {
     try {
-      return await _storage.read(key: key);
+      final prefs = await _getPrefs();
+      return prefs.getString(key);
     } catch (e, stack) {
       AppLogger.error(
         'LocalStorage read error ($key)',
@@ -68,7 +71,8 @@ class LocalStorageService {
 
   Future<void> delete(String key) async {
     try {
-      await _storage.delete(key: key);
+      final prefs = await _getPrefs();
+      await prefs.remove(key);
     } catch (e, stack) {
       AppLogger.error(
         'LocalStorage delete error ($key)',

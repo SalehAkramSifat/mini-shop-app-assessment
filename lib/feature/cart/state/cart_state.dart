@@ -1,6 +1,8 @@
 import 'package:mini_shop_app/feature/cart/model/cart_item_model.dart';
 
 class CartState {
+  static const double deliveryCharge = 5.0;
+
   final List<CartItemModel> items;
   final bool isLoading;
 
@@ -24,6 +26,12 @@ class CartState {
 
   double get selectedSubtotal =>
       selectedItems.fold(0.0, (sum, item) => sum + item.lineTotal);
+
+  double get effectiveDeliveryCharge =>
+      selectedItemCount > 0 ? deliveryCharge : 0.0;
+
+  double get selectedTotalWithDelivery =>
+      selectedSubtotal + effectiveDeliveryCharge;
 
   double get grandTotal =>
       items.fold(0.0, (sum, item) => sum + item.lineTotal);

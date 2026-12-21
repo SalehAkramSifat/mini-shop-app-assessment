@@ -130,8 +130,7 @@ class CartScreen extends ConsumerWidget {
           selectedSubtotal: cartState.selectedSubtotal,
           isDark: isDark,
           onCheckout: () {
-            controller.removeSelectedItems();
-            context.pushNamed('orderSuccess');
+            context.pushNamed('checkoutSummary');
           },
         ),
       ],

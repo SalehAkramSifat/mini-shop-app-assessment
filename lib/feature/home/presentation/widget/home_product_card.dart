@@ -135,11 +135,11 @@ class HomeProductCard extends StatelessWidget {
                             height: 30.r,
                             child: Icon(
                               isFavorite
-                                  ? Icons.favorite_rounded
-                                  : Icons.favorite_border_rounded,
+                                  ? Icons.shopping_cart_rounded
+                                  : Icons.shopping_cart,
                               size: 16.sp,
                               color: isFavorite
-                                  ? AppColors.error
+                                  ? AppColors.primary
                                   : ratingTextColor,
                             ),
                           ),

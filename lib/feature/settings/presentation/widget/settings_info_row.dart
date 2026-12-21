@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Key-value row displaying static application metadata inside Settings.
 class SettingsInfoRow extends StatelessWidget {
   final IconData icon;
   final String label;

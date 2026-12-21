@@ -4,8 +4,6 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Shared responsive grid delegate so [HomeScreen] and [HomeProductGridShimmer]
-/// stay pixel-aligned across phone, tablet, and text-scale changes.
 SliverGridDelegateWithFixedCrossAxisCount buildHomeProductGridDelegate(
   BuildContext context,
 ) {
@@ -23,7 +21,6 @@ SliverGridDelegateWithFixedCrossAxisCount buildHomeProductGridDelegate(
   );
 }
 
-/// Product summary card used in the 2-column home product grid.
 class HomeProductCard extends StatelessWidget {
   final int? productId;
   final String title;

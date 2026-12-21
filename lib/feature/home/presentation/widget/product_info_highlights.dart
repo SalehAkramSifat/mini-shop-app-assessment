@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Displays warranty, shipping, and return policy highlights for a product.
 class ProductInfoHighlights extends StatelessWidget {
   final String warrantyInformation;
   final String shippingInformation;

@@ -57,7 +57,6 @@ class HomeController extends Notifier<HomeState> {
     return const HomeState(isLoading: true);
   }
 
-  /// Debounces search input by 400ms before calling `/products/search?q=`.
   void onSearchChanged(String rawQuery) {
     _searchDebounce?.cancel();
     final normalized = rawQuery.trim();
@@ -68,7 +67,6 @@ class HomeController extends Notifier<HomeState> {
     });
   }
 
-  /// Clears any active search query immediately without waiting for debounce.
   Future<void> clearSearch() async {
     _searchDebounce?.cancel();
     if (_isDisposed || state.searchQuery.isEmpty) return;

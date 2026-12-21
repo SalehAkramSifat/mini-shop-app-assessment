@@ -4,11 +4,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_appbar.dart';
+import 'package:mini_shop_app/core/widgets/custom_textformfield.dart';
 import 'package:mini_shop_app/feature/home/model/category_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_cart_badge_button.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_category_section.dart';
 import 'package:mini_shop_app/feature/home/presentation/widget/home_products_section.dart';
-import 'package:mini_shop_app/feature/home/presentation/widget/home_search_field.dart';
 import 'package:mini_shop_app/feature/home/provider/category_controller.dart';
 import 'package:mini_shop_app/feature/home/provider/home_controller.dart';
 import 'package:mini_shop_app/feature/home/state/home_screen_state.dart';
@@ -88,14 +88,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: Column(
         children: [
-          HomeSearchField(
-            controller: _searchController,
-            onChanged: (text) =>
-                ref.read(homeControllerProvider.notifier).onSearchChanged(text),
-            onClear: () {
-              _searchController.clear();
-              ref.read(homeControllerProvider.notifier).clearSearch();
-            },
+          Padding(
+            padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
+            child: CustomTextFormField(
+              controller: _searchController,
+              hintText: 'Search products...',
+              textInputAction: TextInputAction.search,
+              showClearButton: true,
+              prefixIcon: const Icon(Icons.search_rounded),
+              onClear: () =>
+                  ref.read(homeControllerProvider.notifier).clearSearch(),
+              onChanged: (text) => ref
+                  .read(homeControllerProvider.notifier)
+                  .onSearchChanged(text),
+            ),
           ),
           HomeCategorySection(searchController: _searchController),
           SizedBox(height: 14.h),

@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Swipeable image gallery with page indicator dots and discount badge.
 class ProductImageGallery extends StatefulWidget {
   final int productId;
   final List<String> images;

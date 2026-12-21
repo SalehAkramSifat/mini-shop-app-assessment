@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 
-/// Titled card container used to group related settings items.
 class SettingsSectionCard extends StatelessWidget {
   final String title;
   final bool isDark;

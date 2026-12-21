@@ -11,7 +11,7 @@ import 'package:mini_shop_app/feature/cart/presentation/widget/cart_item_card.da
 import 'package:mini_shop_app/feature/cart/presentation/widget/cart_summary_bar.dart';
 import 'package:mini_shop_app/feature/cart/provider/cart_controller.dart';
 import 'package:mini_shop_app/feature/cart/state/cart_state.dart';
-import 'package:mini_shop_app/feature/navbar/controller/navbar_controller.dart';
+import 'package:mini_shop_app/feature/navbar/provider/navbar_controller.dart';
 
 class CartScreen extends ConsumerWidget {
   const CartScreen({super.key});

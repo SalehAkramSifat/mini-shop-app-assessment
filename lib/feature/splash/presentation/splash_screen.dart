@@ -24,10 +24,9 @@ class SplashScreen extends ConsumerWidget {
     });
 
     final bgColor = isDark ? AppColors.backgroundDark : AppColors.white;
-    final overlayStyle = (isDark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark)
-        .copyWith(statusBarColor: AppColors.transparent);
+    final overlayStyle =
+        (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+            .copyWith(statusBarColor: AppColors.transparent);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlayStyle,
@@ -40,10 +39,7 @@ class SplashScreen extends ConsumerWidget {
                 const Spacer(),
                 _buildLogo(isDark),
                 const Spacer(),
-                SpinKitThreeBounce(
-                  color: AppColors.splashAccent,
-                  size: 28.sp,
-                ),
+                SpinKitThreeBounce(color: AppColors.splashAccent, size: 28.sp),
                 SizedBox(height: 44.h),
               ],
             ),
@@ -70,8 +66,6 @@ class SplashScreen extends ConsumerWidget {
       );
     }
 
-    // Crops excess built-in white margin from the flattened PNG so it sits as a
-    // compact, intentional light badge against the dark splash background.
     return Container(
       width: 210.r,
       height: 164.r,

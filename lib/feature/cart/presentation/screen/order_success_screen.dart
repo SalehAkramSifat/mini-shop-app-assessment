@@ -6,7 +6,7 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_button.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
-import 'package:mini_shop_app/feature/navbar/controller/navbar_controller.dart';
+import 'package:mini_shop_app/feature/navbar/provider/navbar_controller.dart';
 
 class OrderSuccessScreen extends ConsumerWidget {
   final String? productTitle;

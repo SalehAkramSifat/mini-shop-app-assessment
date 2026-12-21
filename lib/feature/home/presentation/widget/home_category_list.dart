@@ -4,7 +4,6 @@ import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/widgets/custom_text.dart';
 import 'package:mini_shop_app/feature/home/model/category_model.dart';
 
-/// Horizontally scrollable category selector chips.
 class HomeCategoryList extends StatelessWidget {
   final List<CategoryModel> categories;
   final String selectedCategorySlug;

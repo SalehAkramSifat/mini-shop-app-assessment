@@ -5,7 +5,6 @@ import 'package:mini_shop_app/core/logging/logger.dart';
 import 'package:mini_shop_app/feature/home/data/home_repository.dart';
 import 'package:mini_shop_app/feature/home/state/product_details_state.dart';
 
-/// Manages fetching full details for a single product via `/products/{id}`.
 class ProductDetailsController extends Notifier<ProductDetailsState> {
   final int productId;
 

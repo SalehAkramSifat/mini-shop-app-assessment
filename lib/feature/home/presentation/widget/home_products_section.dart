@@ -11,8 +11,6 @@ import 'package:mini_shop_app/feature/home/presentation/widget/home_product_shim
 import 'package:mini_shop_app/feature/home/provider/home_controller.dart';
 import 'package:mini_shop_app/feature/home/state/home_screen_state.dart';
 
-/// Product grid section handling pull-to-refresh, loading shimmer, errors,
-/// empty search results, pagination, and cart/details interactions.
 class HomeProductsSection extends ConsumerWidget {
   final ScrollController scrollController;
   final VoidCallback onClearSearch;

@@ -6,7 +6,6 @@ import 'package:mini_shop_app/feature/home/presentation/widget/home_category_shi
 import 'package:mini_shop_app/feature/home/provider/category_controller.dart';
 import 'package:mini_shop_app/feature/home/provider/home_controller.dart';
 
-/// Connects [HomeCategoryList] and [HomeCategoryShimmer] to [categoryControllerProvider].
 class HomeCategorySection extends ConsumerWidget {
   final TextEditingController searchController;
 

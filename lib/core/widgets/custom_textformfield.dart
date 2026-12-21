@@ -24,6 +24,8 @@ class CustomTextFormField extends StatefulWidget {
   final bool autofocus;
   final bool obscureText;
   final bool isPassword;
+  final bool showClearButton;
+  final VoidCallback? onClear;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final FocusNode? focusNode;
@@ -73,6 +75,8 @@ class CustomTextFormField extends StatefulWidget {
     this.autofocus = false,
     this.obscureText = false,
     this.isPassword = false,
+    this.showClearButton = false,
+    this.onClear,
     this.keyboardType,
     this.textInputAction,
     this.focusNode,
@@ -126,14 +130,23 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final defaultFillColor = isDark ? const Color(0xFF1E1E1E) : Colors.white;
-    final defaultTextColor = isDark ? AppColors.white : AppColors.black;
+    final defaultFillColor = isDark ? AppColors.cardDark : AppColors.white;
+    final defaultTextColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final defaultHintColor = isDark
+        ? AppColors.secondaryDark
+        : AppColors.secondaryLight;
     final BorderRadius effectiveRadius = BorderRadius.circular(
-      widget.radius ?? 12.r,
+      widget.radius ?? 14.r,
     );
-    final double effectiveBorderWidth = widget.containerBorderWidth ?? 1.2;
+    final double effectiveBorderWidth = widget.containerBorderWidth ?? 1.0;
     final Color effectiveBorderColor =
-        widget.containerBorderColor ?? AppColors.textFormFieldBorder;
+        widget.containerBorderColor ??
+        (isDark ? AppColors.borderDark : AppColors.borderLight);
+    final Color effectiveFocusColor = isDark
+        ? AppColors.primaryDark
+        : AppColors.primaryLight;
 
     final OutlineInputBorder defaultEnabledBorder = OutlineInputBorder(
       borderRadius: effectiveRadius,
@@ -146,8 +159,8 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     final OutlineInputBorder defaultFocusedBorder = OutlineInputBorder(
       borderRadius: effectiveRadius,
       borderSide: BorderSide(
-        color: AppColors.primary,
-        width: effectiveBorderWidth + 0.3,
+        color: effectiveFocusColor,
+        width: effectiveBorderWidth + 0.4,
       ),
     );
 
@@ -163,13 +176,19 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       borderRadius: effectiveRadius,
       borderSide: BorderSide(
         color: AppColors.error,
-        width: effectiveBorderWidth + 0.3,
+        width: effectiveBorderWidth + 0.4,
       ),
     );
 
     Widget? effectivePrefixIcon;
     if (widget.prefixIcon != null) {
-      effectivePrefixIcon = widget.prefixIcon;
+      effectivePrefixIcon = IconTheme(
+        data: IconThemeData(
+          size: 20.sp,
+          color: widget.prefixIconColor ?? defaultHintColor,
+        ),
+        child: widget.prefixIcon!,
+      );
     } else if (widget.prefixIconPath != null) {
       effectivePrefixIcon = Padding(
         padding: EdgeInsets.symmetric(horizontal: 12.w),
@@ -190,13 +209,32 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           _obscureText
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          color: widget.suffixIconColor ?? AppColors.textSecondary,
+          color: widget.suffixIconColor ?? defaultHintColor,
           size: 20.r,
         ),
         onPressed: () {
           setState(() {
             _obscureText = !_obscureText;
           });
+        },
+      );
+    } else if (widget.showClearButton && widget.controller != null) {
+      effectiveSuffixIcon = ValueListenableBuilder<TextEditingValue>(
+        valueListenable: widget.controller!,
+        builder: (context, value, _) {
+          if (value.text.isEmpty) return const SizedBox.shrink();
+          return IconButton(
+            tooltip: 'Clear',
+            onPressed: () {
+              widget.controller!.clear();
+              widget.onClear?.call();
+            },
+            icon: Icon(
+              Icons.close_rounded,
+              size: 18.sp,
+              color: widget.suffixIconColor ?? defaultHintColor,
+            ),
+          );
         },
       );
     } else if (widget.suffixIcon != null) {
@@ -235,12 +273,12 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
       validator: widget.validator,
       autovalidateMode:
           widget.autovalidateMode ?? AutovalidateMode.onUserInteraction,
-      cursorColor: AppColors.primary,
+      cursorColor: effectiveFocusColor,
       onTap: widget.onTap,
       style:
           widget.style ??
           GoogleFonts.inter(
-            fontSize: 15.sp,
+            fontSize: 14.sp,
             fontWeight: FontWeight.w400,
             color: defaultTextColor,
           ),
@@ -254,7 +292,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
             GoogleFonts.inter(
               fontSize: 14.sp,
               fontWeight: FontWeight.w400,
-              color: AppColors.textSecondary,
+              color: defaultHintColor,
             ),
         errorStyle: GoogleFonts.inter(
           fontSize: 12.sp,
@@ -296,7 +334,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
         ),
         contentPadding:
             widget.contentPadding ??
-            EdgeInsets.symmetric(vertical: 14.h, horizontal: 16.w),
+            EdgeInsets.symmetric(vertical: 13.h, horizontal: 14.w),
       ),
     );
   }

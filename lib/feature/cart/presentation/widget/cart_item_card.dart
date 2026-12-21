@@ -94,15 +94,21 @@ class CartItemCard extends StatelessWidget {
                   width: 78.r,
                   height: 78.r,
                   color: imageBg,
-                  child: Image.network(
-                    product.thumbnail,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => Icon(
-                      Icons.shopping_bag_outlined,
-                      size: 28.sp,
-                      color: secondaryColor,
-                    ),
-                  ),
+                  child: product.thumbnail.isEmpty
+                      ? Icon(
+                          Icons.shopping_bag_outlined,
+                          size: 28.sp,
+                          color: secondaryColor,
+                        )
+                      : Image.network(
+                          product.thumbnail,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Icon(
+                            Icons.shopping_bag_outlined,
+                            size: 28.sp,
+                            color: secondaryColor,
+                          ),
+                        ),
                 ),
               ),
               SizedBox(width: 12.w),

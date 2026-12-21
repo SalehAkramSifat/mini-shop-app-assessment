@@ -17,11 +17,25 @@
 
 ## Screenshots
 
-> _App screenshots will be added here._
+### Core Screens (Light & Dark Mode)
 
-| Home | Product Details | Cart | Checkout | Settings |
-| :---: | :---: | :---: | :---: | :---: |
-| _Pending_ | _Pending_ | _Pending_ | _Pending_ | _Pending_ |
+| Home (Light) | Home (Dark) | Product Details (Light) | Product Details (Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/home_lightmode.jpg" width="180" /> | <img src="assets/screenshots/home_darkmode.jpg" width="180" /> | <img src="assets/screenshots/product_details_lightmode.jpg" width="180" /> | <img src="assets/screenshots/product_details_darkmode.jpg" width="180" /> |
+
+| Cart (Light) | Cart (Dark) | Settings (Light) | Settings (Dark) |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/cart_lightmode.jpg" width="180" /> | <img src="assets/screenshots/cart_darkmode.jpg" width="180" /> | <img src="assets/screenshots/settings_lightmode.jpg" width="180" /> | <img src="assets/screenshots/settings_darkmode.jpg" width="180" /> |
+
+### Loading, Search & Connectivity States
+
+| Shimmer (Light) | Shimmer (Dark) | Search Results | Empty Search |
+| :---: | :---: | :---: | :---: |
+| <img src="assets/screenshots/home_loading_lightmode.jpg" width="180" /> | <img src="assets/screenshots/home_loading_darkmode.jpg" width="180" /> | <img src="assets/screenshots/search_product_darkmode.jpg" width="180" /> | <img src="assets/screenshots/no_result_darkmode.jpg" width="180" /> |
+
+| No Internet (Light) | No Internet (Dark) |
+| :---: | :---: |
+| <img src="assets/screenshots/no_internet_lightmode.jpg" width="180" /> | <img src="assets/screenshots/no_internet_darkmode.jpg" width="180" /> |
 
 ---
 
@@ -37,16 +51,47 @@
 
 ```text
 lib/
-├── main.dart                 # App entry point & storage initialization
-├── app.dart                  # Root MaterialApp.router, theme & connectivity overlay
-├── routes/app_router.dart    # GoRouter route definitions
-├── core/                     # Shared network client, theme, storage, constants & reusable widgets
+├── main.dart
+├── app.dart
+├── routes/
+├── core/
+│   ├── constants/
+│   ├── errors/
+│   ├── extensions/
+│   ├── logging/
+│   ├── models/
+│   ├── network/
+│   ├── storage/
+│   ├── theme/
+│   └── widgets/
 └── feature/
-    ├── splash/               # Splash screen & timer controller
-    ├── navbar/               # Bottom navigation shell (Home, Cart, Settings)
-    ├── home/                 # Product listing, search, categories & product details
-    ├── cart/                 # Local cart, checkout summary & order success
-    └── settings/             # Theme preferences & app info
+    ├── splash/
+    │   ├── presentation/
+    │   └── provider/
+    ├── navbar/
+    │   ├── presentation/
+    │   │   ├── screen/
+    │   │   └── widget/
+    │   └── provider/
+    ├── home/
+    │   ├── data/
+    │   ├── model/
+    │   ├── state/
+    │   ├── provider/
+    │   └── presentation/
+    │       ├── screen/
+    │       └── widget/
+    ├── cart/
+    │   ├── data/
+    │   ├── model/
+    │   ├── state/
+    │   ├── provider/
+    │   └── presentation/
+    │       ├── screen/
+    │       └── widget/
+    └── settings/
+        └── presentation/
+            └── widget/
 ```
 
 ---
@@ -72,6 +117,6 @@ flutter analyze
 
 ## Notes / Incomplete Items
 
-- Automated unit tests and widget tests (`test/widget_test.dart`) are still pending.
+- Unit tests (`test/unit/product_model_test.dart`, `test/unit/cart_logic_test.dart`) and widget tests (`test/widget_test.dart`) are included.
 - Images currently use standard `Image.network` instead of `cached_network_image`.
-- App screenshots and the release APK will be added with final submission.
+- The release APK will be attached with the final submission.

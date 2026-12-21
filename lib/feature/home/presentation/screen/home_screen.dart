@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mini_shop_app/core/constants/app_colors.dart';
 import 'package:mini_shop_app/core/extensions/build_context_extensions.dart';
 import 'package:mini_shop_app/core/widgets/custom_appbar.dart';
@@ -207,6 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               final isFavorite = _favoriteProductIds.contains(product.id);
 
               return HomeProductCard(
+                productId: product.id,
                 title: product.title,
                 thumbnailUrl: product.thumbnail,
                 price: product.price,
@@ -223,7 +225,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                   });
                 },
-                onTap: () {},
+                onTap: () {
+                  context.pushNamed(
+                    'productDetails',
+                    pathParameters: {'id': '${product.id}'},
+                    extra: product,
+                  );
+                },
               );
             }, childCount: homeState.products.length),
             gridDelegate: buildHomeProductGridDelegate(context),

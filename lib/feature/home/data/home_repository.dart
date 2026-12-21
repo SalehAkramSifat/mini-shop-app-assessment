@@ -60,6 +60,23 @@ class HomeRepository {
     return _parseProductsResponse(response.data);
   }
 
+  Future<ProductModel> fetchProductDetails({
+    required int id,
+    CancelToken? cancelToken,
+  }) async {
+    final response = await _apiClient.get(
+      ApiEndpoints.productDetails(id),
+      cancelToken: cancelToken,
+    );
+
+    final data = response.data;
+    if (data is Map<String, dynamic>) {
+      return ProductModel.fromJson(data);
+    }
+
+    throw ServerException(message: 'Unexpected product details format.');
+  }
+
   Future<List<CategoryModel>> fetchCategories({CancelToken? cancelToken}) async {
     final response = await _apiClient.get(
       ApiEndpoints.productCategories,

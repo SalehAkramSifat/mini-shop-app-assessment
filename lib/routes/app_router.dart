@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mini_shop_app/feature/home/model/product_model.dart';
 import 'package:mini_shop_app/feature/home/presentation/screen/home_screen.dart';
+import 'package:mini_shop_app/feature/home/presentation/screen/product_details_screen.dart';
 import 'package:mini_shop_app/feature/navbar/presentation/screen/navbar_screen.dart';
 import 'package:mini_shop_app/feature/presentation/screen/welcome_screen.dart';
 
@@ -11,6 +13,7 @@ class AppRoute {
   static const String welcome = '/welcome';
   static const String homeScreen = '/homeScreen';
   static const String navbarScreen = '/navbarScreen';
+  static const String productDetails = '/product/:id';
 
   // Route List
   static final List<RouteBase> routes = [
@@ -29,6 +32,21 @@ class AppRoute {
       name: 'navbarScreen',
       builder: (context, state) => NavbarScreen(key: state.pageKey),
     ),
+    GoRoute(
+      path: productDetails,
+      name: 'productDetails',
+      builder: (context, state) {
+        final productId =
+            int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+        final extra = state.extra;
+        final initialProduct = extra is ProductModel ? extra : null;
+        return ProductDetailsScreen(
+          key: state.pageKey,
+          productId: productId,
+          initialProduct: initialProduct,
+        );
+      },
+    ),
   ];
 }
 
@@ -42,15 +60,3 @@ final goRouterProvider = Provider<GoRouter>((ref) {
     routes: AppRoute.routes,
   );
 });
-
-/*
-NAVIGATION USAGE:
-1. Navigate to screen:
-   context.go(AppRoute.welcome);
-
-2. Push screen:
-   context.push('/someRoute');
-
-3. Pop / Go Back:
-   context.pop();
-*/

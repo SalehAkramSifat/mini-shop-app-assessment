@@ -23,6 +23,7 @@ SliverGridDelegateWithFixedCrossAxisCount buildHomeProductGridDelegate(
 
 /// Product summary card used in the 2-column home product grid.
 class HomeProductCard extends StatelessWidget {
+  final int? productId;
   final String title;
   final String thumbnailUrl;
   final double price;
@@ -35,6 +36,7 @@ class HomeProductCard extends StatelessWidget {
 
   const HomeProductCard({
     super.key,
+    this.productId,
     required this.title,
     required this.thumbnailUrl,
     required this.price,
@@ -95,27 +97,7 @@ class HomeProductCard extends StatelessWidget {
                       ),
                       child: Container(
                         color: imageBg,
-                        child: Image.network(
-                          thumbnailUrl,
-                          fit: BoxFit.cover,
-                          loadingBuilder: (context, child, progress) {
-                            if (progress == null) return child;
-                            return Center(
-                              child: Icon(
-                                Icons.image_outlined,
-                                size: 28.sp,
-                                color: ratingTextColor,
-                              ),
-                            );
-                          },
-                          errorBuilder: (_, _, _) => Center(
-                            child: Icon(
-                              Icons.shopping_bag_outlined,
-                              size: 32.sp,
-                              color: ratingTextColor,
-                            ),
-                          ),
-                        ),
+                        child: _buildThumbnailImage(ratingTextColor),
                       ),
                     ),
                     if (discountPercentage >= 1)
@@ -225,5 +207,32 @@ class HomeProductCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildThumbnailImage(Color fallbackColor) {
+    final image = Image.network(
+      thumbnailUrl,
+      fit: BoxFit.cover,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return Center(
+          child: Icon(
+            Icons.image_outlined,
+            size: 28.sp,
+            color: fallbackColor,
+          ),
+        );
+      },
+      errorBuilder: (_, _, _) => Center(
+        child: Icon(
+          Icons.shopping_bag_outlined,
+          size: 32.sp,
+          color: fallbackColor,
+        ),
+      ),
+    );
+
+    if (productId == null) return image;
+    return Hero(tag: 'product-image-$productId', child: image);
   }
 }
